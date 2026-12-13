@@ -180,19 +180,19 @@
       investTitle: 'Investimento do programa completo',
       investHint: 'Escolha a modalidade que faz mais sentido para você.',
       requestTitle: 'Vamos conversar pelo WhatsApp',
-      requestText: 'Ao abrir o WhatsApp, você verá uma mensagem pronta com seu nome, a modalidade escolhida e suas áreas prioritárias. Você confirma o envio no aplicativo: nada é enviado automaticamente. A Ágatha responde com a disponibilidade de agenda e os próximos passos.',
-      whatsappLabel: 'Conversar com a Ágatha no WhatsApp',
+      requestText: 'Ao abrir o WhatsApp, você verá uma mensagem pronta com seu nome, a modalidade escolhida e suas áreas prioritárias. É só confirmar o envio no aplicativo: nada é enviado automaticamente. Depois eu respondo com a disponibilidade de agenda e os próximos passos.',
+      whatsappLabel: 'Falar comigo no WhatsApp',
 
       digitalTitle: 'Você pode começar com passos menores.',
-      digitalText: 'Estou desenvolvendo cursos e ferramentas digitais para ajudar você a construir hábitos, organizar seus objetivos e colocá-los em prática. Os lançamentos serão avisados no Instagram.',
+      digitalText: 'Estou preparando cursos e ferramentas digitais para ajudar você a construir hábitos, organizar seus objetivos e colocá-los em prática. Quando ficarem prontos, vou avisar primeiro no meu Instagram. Vem acompanhar!',
 
       planTitle: 'Planejar seu investimento também faz parte de uma decisão consciente.',
       planText: 'Você pode conhecer os valores completos, organizar suas prioridades e voltar quando fizer sentido para você.',
       showPrices: 'Ver os valores completos',
-      planInstagram: 'Quando quiser retomar, é só voltar ao quiz. Enquanto isso, acompanhe a Ágatha no Instagram.',
+      planInstagram: 'Sem pressa: é só refazer o quiz quando quiser. Enquanto isso, vem me acompanhar no Instagram, onde compartilho conteúdos sobre desenvolvimento pessoal e hábitos.',
 
       exploreTitle: 'Tudo bem. Continue explorando conteúdos e ferramentas que podem ajudar você a dar os próximos passos.',
-      instagramLabel: 'Instagram da Ágatha'
+      instagramLabel: 'Me acompanhar no Instagram'
     }
   };
 
@@ -671,7 +671,7 @@
 
   function priceText(m) {
     var plan = planById(m.id);
-    if (!plan) return 'Valor informado diretamente pela Ágatha';
+    if (!plan) return 'Valor informado diretamente por mim';
     return plan.perSession + ' por sessão — ' + plan.total + ' pelas ' + (CFG.pricing.sessions || 12) + ' sessões';
   }
 
