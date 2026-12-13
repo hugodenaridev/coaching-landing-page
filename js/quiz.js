@@ -179,14 +179,9 @@
     path: {
       investTitle: 'Investimento do programa completo',
       investHint: 'Escolha a modalidade que faz mais sentido para você.',
-      requestTitle: 'Quero começar minha mentoria',
-      requestPurpose: 'Usamos estas informações apenas para analisar sua solicitação e entrar em contato sobre a mentoria. Não pedimos CPF nesta etapa.',
-      privacyLabel: 'Política de Privacidade',
-      pendingNotice: 'Integração pendente: o servidor que recebe estas solicitações ainda não está configurado, então este formulário ainda não envia nenhuma informação.',
-      requestError: 'Não foi possível concluir o envio agora e não recebemos confirmação do servidor. Nada foi registrado. Tente novamente em instantes.',
-      sentTitle: 'Solicitação recebida',
-      sentText: 'O servidor confirmou o recebimento da sua solicitação. Para continuar a conversa, abra o WhatsApp com uma mensagem pronta. Você precisa confirmar o envio da mensagem no aplicativo: ela não é enviada automaticamente.',
-      whatsappLabel: 'Abrir WhatsApp com minha solicitação',
+      requestTitle: 'Vamos conversar pelo WhatsApp',
+      requestText: 'Ao abrir o WhatsApp, você verá uma mensagem pronta com seu nome, a modalidade escolhida e suas áreas prioritárias. Você confirma o envio no aplicativo: nada é enviado automaticamente. A Ágatha responde com a disponibilidade de agenda e os próximos passos.',
+      whatsappLabel: 'Conversar com a Ágatha no WhatsApp',
 
       digitalTitle: 'Você pode começar com passos menores.',
       digitalText: 'Estou desenvolvendo cursos e ferramentas digitais para ajudar você a construir hábitos, organizar seus objetivos e colocá-los em prática. Quer saber quando estiverem disponíveis?',
@@ -225,8 +220,7 @@
       ans: {},
       final: null,      // posição da alternativa da pergunta comercial (0 a 3)
       modality: null,   // 'online' | 'presencial' (caminho da opção 1)
-      contact: { fullName: '', age: '', profession: '', cityState: '', email: '', whatsapp: '', ageInWhatsapp: false },
-      requestId: null,  // identificador devolvido pelo servidor (só existe após confirmação)
+      name: '',         // só vai no texto do link do WhatsApp; não é enviado nem guardado
       showPrices: false // caminho da opção 3: valores exibidos?
     };
   }
@@ -276,7 +270,6 @@
     list.splice(list.length - 1, 0, 'result');
     list.push('path');
     if (decisionId() === 'investir' && state.modality) list.push('request');
-    if (state.requestId) list.push('sent');
     return list;
   }
 
@@ -363,7 +356,7 @@
     if (current === 'result') {
       pct = Math.round(((qs.length - 1) / qs.length) * 100);
       text = 'Resultado';
-    } else if (current === 'path' || current === 'request' || current === 'sent') {
+    } else if (current === 'path' || current === 'request') {
       pct = 100;
       text = 'Próximo passo';
     } else {
@@ -608,7 +601,7 @@
       isChecked: function (i) { return state.final === i; },
       onSelect: function (i) {
         // Trocar a decisão zera o que dependia da anterior
-        if (state.final !== i) { state.modality = null; state.showPrices = false; state.requestId = null; }
+        if (state.final !== i) { state.modality = null; state.showPrices = false; }
         state.final = i;
       }
     }, qid);
@@ -864,10 +857,11 @@
     stageEl.appendChild(pathActions(false));
   }
 
-  // ---------------------------------------------------------- Solicitação
-  // Opção 1: depois de escolher a modalidade. Os dados só saem desta página para o
-  // servidor configurado em SITE_CONFIG.quiz.requestEndpoint. Sem ele, NADA é enviado
-  // e a tela diz que a integração está pendente. Nunca simula sucesso.
+  // ---------------------------------------------------------- Contato por WhatsApp
+  // Opção 1: depois de escolher a modalidade, a pessoa abre o WhatsApp da Ágatha com uma
+  // mensagem pronta. O site não coleta nem armazena dados: a mensagem só leva a modalidade
+  // e até 3 áreas prioritárias (nunca respostas livres nem o relatório do quiz), e quem
+  // confirma o envio é a própria pessoa, no aplicativo.
   function modalityById(id) {
     return QUIZ.modalities.filter(function (x) { return x.id === id; })[0];
   }
@@ -876,79 +870,22 @@
     return state.areas.map(function (id) { return areaById(id).label; });
   }
 
-  function buildRequestPayload() {
-    var c = state.contact;
-    return {
-      version: 1,
-      contact: {
-        fullName: c.fullName.trim(),
-        age: c.age.trim() || null,
-        profession: c.profession.trim(),
-        cityState: c.cityState.trim(),
-        email: c.email.trim(),
-        whatsapp: c.whatsapp.trim()
-      },
-      modality: state.modality,
-      whatsappMayIncludeAge: !!(c.ageInWhatsapp && c.age.trim()),
-      quiz: window.QuizApp.getSubmission()
-    };
-  }
-
-  // Mensagem do WhatsApp: só dados de identificação, até 3 áreas e o identificador.
-  // Respostas livres, detalhes pessoais e o relatório do quiz NÃO entram na mensagem.
   function whatsappRequestUrl() {
-    var c = state.contact;
     var m = modalityById(state.modality);
-    var lines = ['Olá, Ágatha! Enviei minha solicitação de mentoria pelo site.', ''];
-    lines.push('Nome: ' + c.fullName.trim());
-    if (c.ageInWhatsapp && c.age.trim()) lines.push('Idade/faixa etária: ' + c.age.trim());
-    lines.push('Profissão: ' + c.profession.trim());
-    lines.push('Cidade/estado: ' + c.cityState.trim());
+    var name = state.name.trim();
+    var lines = ['Olá, Ágatha! Fiz o quiz no seu site e quero começar a mentoria.', ''];
+    if (name) lines.push('Nome: ' + name);
     lines.push('Áreas prioritárias: ' + areaLabels().slice(0, 3).join(', '));
     lines.push('Modalidade: ' + m.label);
-    lines.push('Solicitação: ' + state.requestId);
     return 'https://wa.me/' + CFG.whatsappNumber + '?text=' + encodeURIComponent(lines.join(String.fromCharCode(10)));
-  }
-
-  function sendRequest(payload) {
-    var url = QCFG.requestEndpoint;
-    var controller = typeof AbortController === 'function' ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
-
-    return fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload),
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      cache: 'no-store',
-      signal: controller ? controller.signal : undefined
-    }).then(function (res) {
-      if (timer) clearTimeout(timer);
-      if (!res.ok) throw new Error('http');
-      return res.json();
-    }).then(function (data) {
-      // Só vale como "recebida" se o servidor devolver o identificador
-      if (!data || typeof data.id !== 'string' || !data.id.trim()) throw new Error('resposta');
-      return data.id.trim();
-    });
   }
 
   function renderRequest() {
     var P = QUIZ.path;
     var m = modalityById(state.modality);
-    var pending = !QCFG.requestEndpoint;
 
     stageEl.appendChild(pathHeading(P.requestTitle));
-
-    var purpose = el('p', 'quiz-lead', P.requestPurpose + ' ');
-    var pl = el('a', null, P.privacyLabel);
-    pl.href = 'politica-de-privacidade';
-    pl.target = '_blank';
-    pl.rel = 'noopener';
-    purpose.appendChild(pl);
-    purpose.appendChild(document.createTextNode('.'));
-    stageEl.appendChild(purpose);
+    stageEl.appendChild(el('p', 'quiz-lead', P.requestText));
 
     var chosen = el('div', 'quiz-prices');
     var row = el('div', 'quiz-price-row');
@@ -958,99 +895,27 @@
     chosen.appendChild(row);
     stageEl.appendChild(chosen);
 
-    if (pending) {
-      var note = el('p', 'quiz-notice', P.pendingNotice);
-      note.setAttribute('role', 'status');
-      stageEl.appendChild(note);
-    }
+    var nid = nextId('nome');
+    var nameWrap = el('div', 'quiz-field quiz-field--name');
+    var nameLab = el('label', null, 'Como você se chama?');
+    nameLab.setAttribute('for', nid);
+    var nameInp = el('input');
+    nameInp.type = 'text'; nameInp.id = nid; nameInp.name = 'nome';
+    nameInp.autocomplete = 'given-name'; nameInp.maxLength = 80; nameInp.value = state.name;
+    nameWrap.appendChild(nameLab); nameWrap.appendChild(nameInp);
+    nameWrap.appendChild(el('p', 'quiz-field-hint', 'Seu nome vai só na mensagem do WhatsApp. O site não guarda nem envia essa informação.'));
+    stageEl.appendChild(nameWrap);
 
-    var form = el('form', 'quiz-form quiz-form--request');
-    var c = state.contact;
-
-    function field(key, labelText, type, auto, required, hint) {
-      var id = nextId('r');
-      var wrap = el('div', 'quiz-field');
-      var lab = el('label', null, labelText);
-      lab.setAttribute('for', id);
-      var inp = el('input');
-      inp.type = type; inp.id = id; inp.name = key; inp.required = required;
-      inp.autocomplete = auto; inp.maxLength = 120; inp.value = c[key];
-      if (type === 'tel') { inp.inputMode = 'tel'; inp.title = 'WhatsApp com DDD, por exemplo (12) 99999-9999'; }
-      inp.addEventListener('input', function () { c[key] = inp.value; });
-      wrap.appendChild(lab); wrap.appendChild(inp);
-      if (hint) wrap.appendChild(el('p', 'quiz-field-hint', hint));
-      form.appendChild(wrap);
-      return inp;
-    }
-
-    field('fullName', 'Nome completo', 'text', 'name', true);
-    var ageInp = field('age', 'Idade ou faixa etária (opcional)', 'text', 'off', false);
-    field('profession', 'Profissão ou área de atuação', 'text', 'organization-title', true);
-    field('cityState', 'Cidade e estado', 'text', 'address-level2', true);
-    field('email', 'E-mail', 'email', 'email', true);
-    field('whatsapp', 'WhatsApp com DDD', 'tel', 'tel', true);
-
-    // Autorização específica, desmarcada por padrão, para a idade ir na mensagem do WhatsApp
-    var cid = nextId('age-ok');
-    var crow = el('div', 'quiz-consent');
-    var consent = el('input');
-    consent.type = 'checkbox'; consent.id = cid; consent.checked = c.ageInWhatsapp;
-    consent.addEventListener('change', function () { c.ageInWhatsapp = consent.checked; });
-    var clab = el('label', null, 'Autorizo incluir minha idade ou faixa etária na mensagem de WhatsApp.');
-    clab.setAttribute('for', cid);
-    crow.appendChild(consent); crow.appendChild(clab);
-    form.appendChild(crow);
-
-    var status = el('p', 'quiz-form-status');
-    status.setAttribute('role', 'status');
-    var submit = el('button', 'btn btn--dark', 'Enviar solicitação');
-    submit.type = 'submit';
-    submit.disabled = pending;
-    form.appendChild(submit);
-    form.appendChild(status);
-
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      status.textContent = '';
-      if (pending) { status.textContent = P.pendingNotice; return; }
-      if (!form.reportValidity()) return;
-      if (c.whatsapp.replace(/\D/g, '').length < 10) {
-        status.textContent = 'Informe o WhatsApp com DDD, por exemplo (12) 99999-9999.';
-        form.querySelector('input[name="whatsapp"]').focus();
-        return;
-      }
-
-      submit.disabled = true;
-      status.textContent = 'Enviando…';
-      sendRequest(buildRequestPayload()).then(function (id) {
-        state.requestId = id;
-        go('sent');
-      }, function () {
-        status.textContent = P.requestError;
-        submit.disabled = false;
-      });
+    var wa = linkBtn(P.whatsappLabel, whatsappRequestUrl(), 'btn--gold quiz-cta', true);
+    nameInp.addEventListener('input', function () {
+      state.name = nameInp.value;
+      wa.href = whatsappRequestUrl();
     });
-
-    stageEl.appendChild(form);
+    stageEl.appendChild(wa);
 
     var bar = el('div', 'quiz-actions quiz-actions--single');
     bar.appendChild(button('Voltar', 'btn--ghost quiz-back', back));
     stageEl.appendChild(bar);
-  }
-
-  function renderSent() {
-    var P = QUIZ.path;
-    stageEl.appendChild(pathHeading(P.sentTitle));
-    stageEl.appendChild(el('p', 'quiz-lead', P.sentText));
-
-    var idBox = el('div', 'quiz-prices');
-    var row = el('div', 'quiz-price-row');
-    row.appendChild(el('span', 'quiz-row-label', 'Identificador da solicitação'));
-    row.appendChild(el('strong', null, state.requestId));
-    idBox.appendChild(row);
-    stageEl.appendChild(idBox);
-
-    stageEl.appendChild(linkBtn(P.whatsappLabel, whatsappRequestUrl(), 'btn--gold quiz-cta', true));
   }
 
   function render() {
@@ -1066,7 +931,6 @@
     else if (current === 'result') renderResult();
     else if (current === 'path') renderPath();
     else if (current === 'request') renderRequest();
-    else if (current === 'sent') renderSent();
 
     updateProgress();
     refreshActions();

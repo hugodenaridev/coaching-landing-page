@@ -42,16 +42,16 @@ Depoimentos de clientes só com autorização e depois de existirem.
 
 1. Quiz **"A mentoria é para mim?"** (`quiz.html`): perguntas → resultado personalizado → pergunta de qualificação
    financeira (faixa de investimento) → valores exatos → decisão.
-2. Opção "quero investir": escolha da modalidade → **solicitação** (formulário) → confirmação do servidor →
-   botão que abre o WhatsApp com mensagem pronta (a pessoa confirma o envio no aplicativo).
-3. Disponibilidade de agenda e próximos passos são informados à pessoa **depois** da solicitação.
-4. O botão de WhatsApp do site é para **dúvidas gerais**; não substitui o quiz para quem quer contratar.
+2. Opção "quero investir": escolha da modalidade → botão que abre o WhatsApp da Ágatha com mensagem pronta
+   (modalidade e até 3 áreas prioritárias). A pessoa se apresenta na conversa e confirma o envio no aplicativo.
+3. Disponibilidade de agenda e próximos passos são informados pela Ágatha na conversa.
+4. O botão flutuante de WhatsApp do site é para **dúvidas gerais**; quem quer contratar passa pelo quiz.
 
 ## Estado das integrações
 
 | Item | Estado |
 |---|---|
-| Backend / banco de dados | **Não existe.** `quiz.requestEndpoint = null`: a solicitação mostra "integração pendente" e não envia nada. |
+| Backend / banco de dados / formulário de solicitação | **Não existem, por decisão.** O quiz não coleta dados pessoais: o contato é direto pelo WhatsApp. |
 | Cadastros de aviso (cursos digitais / informações futuras) | Desligados (`quiz.leadsEnabled = false`). |
 | E-mail, contrato, assinatura eletrônica, pagamento | Não implementados. |
 | Política de Privacidade | Versão informativa; **requer revisão jurídica** antes de ligar qualquer coleta. |
