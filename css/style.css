@@ -1165,11 +1165,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 
 
-.quiz-form { display: grid; gap: 14px; }
-.quiz-form--request { margin-top: 22px; }
 .quiz-field-hint { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
 .quiz-row-label { font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--brown); }
-.quiz-notice { margin: 18px 0 0; padding: 14px 16px; border-left: 3px solid var(--brown); background: #F6EFE2; border-radius: 4px 10px 10px 4px; font-size: 16px; color: var(--ink); }
 .quiz-actions--single { justify-content: flex-start; }
 .quiz-lead a { color: var(--gold); font-weight: 700; text-underline-offset: 3px; }
 
@@ -1187,13 +1184,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .quiz-field input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-.quiz-consent { display: flex; gap: 12px; align-items: flex-start; }
 
-.quiz-consent input { width: 22px; height: 22px; margin-top: 2px; flex-shrink: 0; accent-color: var(--gold); }
 
-.quiz-consent label { font-size: 15.5px; line-height: 1.5; color: var(--ink-soft); }
 
-.quiz-form-status { margin: 0; font-size: 15.5px; color: var(--ink-soft); }
 
 
 

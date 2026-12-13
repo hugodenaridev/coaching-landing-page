@@ -52,7 +52,7 @@ Depoimentos de clientes só com autorização e depois de existirem.
 | Item | Estado |
 |---|---|
 | Backend / banco de dados / formulário de solicitação | **Não existem, por decisão.** O quiz não coleta dados pessoais: o contato é direto pelo WhatsApp. |
-| Cadastros de aviso (cursos digitais / informações futuras) | Desligados (`quiz.leadsEnabled = false`). |
+| Cadastros de aviso por e-mail | **Removidos.** Os avisos de lançamento são feitos pelo Instagram. |
 | E-mail, contrato, assinatura eletrônica, pagamento | Não implementados. |
 | Política de Privacidade | Versão informativa; **requer revisão jurídica** antes de ligar qualquer coleta. |
 

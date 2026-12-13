@@ -18,20 +18,6 @@ window.SITE_CONFIG = {
     duvida: 'Olá, Ágatha! Vim pela página de contato do seu site e tenho uma dúvida geral.'
   },
 
-  // Quiz "A mentoria é para mim?" (js/quiz.js)
-  quiz: {
-    // --- Avisos por e-mail (cursos digitais / informações futuras) ---------
-    // false = aparecem como "em breve" e NADA é coletado. Só mude para true depois
-    // que existir armazenamento funcional E a função submitLead abaixo.
-    leadsEnabled: false,
-
-    // Função que grava o cadastro de avisos quando o banco de dados existir. Recebe
-    // { firstName, email, consent, interest, decision } e deve devolver uma
-    // Promise. As respostas do quiz (vida emocional, espiritual, relacionamentos
-    // etc.) NÃO fazem parte desse pacote e não devem ir para ferramentas de marketing.
-    submitLead: null
-  },
-
   // Valores do acompanhamento individual (12 sessões). São mostrados só no quiz,
   // na etapa comercial; não há mais seção de preços nas páginas públicas.
   pricing: {

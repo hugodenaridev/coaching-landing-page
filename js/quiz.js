@@ -184,30 +184,21 @@
       whatsappLabel: 'Conversar com a Ágatha no WhatsApp',
 
       digitalTitle: 'Você pode começar com passos menores.',
-      digitalText: 'Estou desenvolvendo cursos e ferramentas digitais para ajudar você a construir hábitos, organizar seus objetivos e colocá-los em prática. Quer saber quando estiverem disponíveis?',
-      consentDigital: 'Aceito receber comunicações da Ágatha Vidal sobre cursos e ferramentas digitais, quando estiverem disponíveis.',
+      digitalText: 'Estou desenvolvendo cursos e ferramentas digitais para ajudar você a construir hábitos, organizar seus objetivos e colocá-los em prática. Os lançamentos serão avisados no Instagram.',
 
       planTitle: 'Planejar seu investimento também faz parte de uma decisão consciente.',
       planText: 'Você pode conhecer os valores completos, organizar suas prioridades e voltar quando fizer sentido para você.',
       showPrices: 'Ver os valores completos',
-      planInterest: 'Se quiser, você também pode registrar interesse em receber informações futuras.',
-      consentMentoria: 'Aceito receber informações futuras da Ágatha Vidal sobre a mentoria.',
+      planInstagram: 'Quando quiser retomar, é só voltar ao quiz. Enquanto isso, acompanhe a Ágatha no Instagram.',
 
       exploreTitle: 'Tudo bem. Continue explorando conteúdos e ferramentas que podem ajudar você a dar os próximos passos.',
-      instagramLabel: 'Instagram da Ágatha',
-
-      // Mensagens do cadastro (nunca declaram cadastro concluído sem armazenamento funcional)
-      leadSoon: 'O cadastro para receber avisos ainda não está disponível, e por isso nada é coletado ou salvo agora. Enquanto isso, você pode acompanhar a Ágatha no Instagram.',
-      leadUnavailable: 'O cadastro ainda não está disponível. Nada foi enviado.',
-      leadSaved: 'Cadastro recebido.',
-      leadError: 'Não foi possível enviar agora. Tente novamente mais tarde.'
+      instagramLabel: 'Instagram da Ágatha'
     }
   };
 
   var OTHER_LABEL = 'Outro';
   var OTHER_PLACEHOLDER = 'Escreva livremente';
   var CFG = window.SITE_CONFIG || {};
-  var QCFG = CFG.quiz || {};
 
   // ------------------------------------------------------------------ Estado
   var state;
@@ -716,82 +707,12 @@
     return list;
   }
 
-  // ----- Cadastro (preparado; só ativa com QCFG.leadsEnabled = true) -----
-  function leadBlock(interest) {
+  // Bloco com o botão do Instagram (avisos de lançamentos acontecem lá)
+  function instagramBlock() {
     var wrap = el('div', 'quiz-lead-box');
-
-    if (!QCFG.leadsEnabled) {
-      wrap.appendChild(el('p', null, QUIZ.path.leadSoon));
-      if (CFG.instagramUrl) {
-        wrap.appendChild(linkBtn(QUIZ.path.instagramLabel, CFG.instagramUrl, 'btn--ghost', true));
-      }
-      return wrap;
+    if (CFG.instagramUrl) {
+      wrap.appendChild(linkBtn(QUIZ.path.instagramLabel, CFG.instagramUrl, 'btn--dark', true));
     }
-
-    var form = el('form', 'quiz-form');
-    form.noValidate = false;
-
-    function field(labelText, type, name, autocomplete) {
-      var id = nextId('f');
-      var row = el('div', 'quiz-field');
-      var lab = el('label', null, labelText);
-      lab.setAttribute('for', id);
-      var inp = el('input');
-      inp.type = type; inp.id = id; inp.name = name; inp.required = true;
-      inp.autocomplete = autocomplete; inp.maxLength = 120;
-      row.appendChild(lab); row.appendChild(inp);
-      form.appendChild(row);
-      return inp;
-    }
-
-    var nameInp = field('Primeiro nome', 'text', 'firstName', 'given-name');
-    var mailInp = field('E-mail', 'email', 'email', 'email');
-
-    // Consentimento específico, opcional e desmarcado por padrão
-    var cid = nextId('consent');
-    var crow = el('div', 'quiz-consent');
-    var consent = el('input');
-    consent.type = 'checkbox'; consent.id = cid; consent.checked = false;
-    var clab = el('label', null, interest === 'digital' ? QUIZ.path.consentDigital : QUIZ.path.consentMentoria);
-    clab.setAttribute('for', cid);
-    crow.appendChild(consent); crow.appendChild(clab);
-    form.appendChild(crow);
-
-    var status = el('p', 'quiz-form-status');
-    status.setAttribute('role', 'status');
-    var submit = el('button', 'btn btn--dark', 'Enviar');
-    submit.type = 'submit';
-    form.appendChild(submit);
-    form.appendChild(status);
-
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      status.textContent = '';
-
-      // Só o necessário para o cadastro: as respostas do quiz NÃO vão junto.
-      var payload = {
-        firstName: nameInp.value.trim(),
-        email: mailInp.value.trim(),
-        consent: consent.checked,
-        interest: interest,
-        decision: decisionId()
-      };
-
-      if (typeof QCFG.submitLead !== 'function') {
-        status.textContent = QUIZ.path.leadUnavailable;
-        return;
-      }
-
-      submit.disabled = true;
-      Promise.resolve(QCFG.submitLead(payload)).then(function () {
-        status.textContent = QUIZ.path.leadSaved;
-      }, function () {
-        status.textContent = QUIZ.path.leadError;
-        submit.disabled = false;
-      });
-    });
-
-    wrap.appendChild(form);
     return wrap;
   }
 
@@ -822,7 +743,7 @@
     if (id === 'acessivel') {
       stageEl.appendChild(pathHeading(P.digitalTitle));
       stageEl.appendChild(el('p', 'quiz-lead', P.digitalText));
-      stageEl.appendChild(leadBlock('digital'));
+      stageEl.appendChild(instagramBlock());
       stageEl.appendChild(pathActions(false));
       return;
     }
@@ -841,8 +762,8 @@
         }));
       }
       stageEl.appendChild(holder);
-      stageEl.appendChild(el('p', 'quiz-lead quiz-lead--small', P.planInterest));
-      stageEl.appendChild(leadBlock('mentoria'));
+      stageEl.appendChild(el('p', 'quiz-lead quiz-lead--small', P.planInstagram));
+      stageEl.appendChild(instagramBlock());
       stageEl.appendChild(pathActions(false));
       return;
     }
